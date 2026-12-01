@@ -265,6 +265,7 @@ class SegmentedControl(QFrame):
     def __init__(self, *values: str, selected: int = 0, columns: int | None = None) -> None:
         super().__init__()
         self.setObjectName("pills")
+        self.setProperty("grid", columns is not None)
         row = QGridLayout(self) if columns else QHBoxLayout(self)
         row.setContentsMargins(3, 3, 3, 3)
         row.setSpacing(2)
@@ -550,4 +551,5 @@ def stylesheet(dark: bool) -> str:
     }
     QFrame#pills QPushButton:hover { background: %(hover)s; }
     QFrame#pills QPushButton:checked { background: %(card)s; }
+    QFrame#pills[grid="true"] QPushButton { padding-left: 10px; padding-right: 10px; }
     """ % colors

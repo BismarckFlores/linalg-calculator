@@ -12,6 +12,8 @@ Consulta [la guía de la interfaz](gui.md) para ejecutar y usar la versión actu
   en Combinar, con cantidad de matrices y fórmula dinámica.
   Se verificaron operaciones anteriores, nuevas combinaciones,
   invalidación al editar y ancho mínimo. Pasaron las 94 pruebas.
+  El espaciado del selector en dos filas contempla también las fuentes
+  del runner de GitHub Actions.
 
 - Ampliación del 30 de noviembre de 2026 en `main`.
   Se integraron independencia lineal, producto punto, norma, producto
