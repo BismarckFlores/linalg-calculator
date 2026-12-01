@@ -351,6 +351,36 @@ class QtRootTests(unittest.TestCase):
         self.assertEqual(RealFunction(editor.value())(1), 3)
         keyboard.toggle.setChecked(False)
 
+    def test_equation_input_in_all_root_pages(self):
+        window = CalculatorWindow()
+        self.addCleanup(window.close)
+        window.show()
+        for key in ("bisection", "regula_falsi", "open_methods"):
+            window.select(key)
+            page = window.pages[key]
+            for _ in range(140):
+                if all(field._ready for field in page.findChildren(MathInput)):
+                    break
+                QTest.qWait(50)
+            self.assertTrue(page.editor._ready)
+            for method in ((0, 1) if key == "open_methods" else (0,)):
+                with self.subTest(page=key, method=method):
+                    if key == "open_methods":
+                        page.method.setCurrentIndex(method)
+                        page.initial.set_value("1" if method else "1.5")
+                        page.second.set_value("2")
+                    else:
+                        page.a.set_value("1")
+                        page.b.set_value("2")
+                    page.editor.set_value("x^2 = 2")
+                    page.tolerance.set_value("0.000001")
+                    self.click(page, "Graficar función")
+                    self.assertFalse(page.graph_error.isVisible(), page.graph_error.text())
+                    self.assertAlmostEqual(page.plot.function(1.5), .25)
+                    self.click(page, "Calcular raíz")
+                    self.assertFalse(page.solve_error.isVisible(), page.solve_error.text())
+                    self.assertIn("1.41421", page.answer.value())
+
     def test_6_graph_accepts_trigonometric_superscripts_from_mathlive(self):
         page = self.open_page("bisection")
         editor = page.editor

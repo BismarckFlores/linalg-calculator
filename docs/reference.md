@@ -32,7 +32,34 @@ los escalares para comprobar el sistema original. `echelon` y
 familias. `vectors` delega las combinaciones lineales en `solve`.
 `bases` y `roman` tienen su propia aritmética de numerales.
 
+## Ampliaciones de matrices y vectores
+
+`core/linear_algebra/operations.linear_combination(matrices, weights)`
+suma matrices del mismo tamaño con escalares exactos. Reutiliza las
+operaciones de `Matrix` y produce una matriz nueva. La página de
+operaciones presenta el desarrollo celda a celda y verifica sus entradas.
+
+`vectors.independence(vectors)` reutiliza `combination_matrix`,
+`to_rref` y `general_solution`. Devuelve `Independence` con la
+matriz homogénea, la reducción, el rango, el dictamen y, cuando existe,
+una relación entera primitiva no trivial en `weights`. Elige una
+variable libre igual a uno y las restantes iguales a cero. Normaliza
+los denominadores y el divisor común de los coeficientes.
+
+`vectors.dot(u, v)` y `vectors.cross(u, v)` conservan fracciones.
+`vectors.norm(u)` devuelve una expresión simbólica exacta.
+`vectors.angle(u, v)` devuelve `Angle` con coseno, radianes y grados.
+La presentación de estas operaciones se centraliza en
+`desktop/tools/linear_algebra/core/vector_results.py`.
+
 ## Métodos numéricos
+
+`RealFunction` admite una igualdad con expresiones completas a ambos lados.
+Conserva el texto original y expone `has_equality`. Su AST corresponde
+a `(izquierda) - (derecha)`. La validación restringida se mantiene y
+rechaza igualdades encadenadas, lados incompletos y asignaciones dentro de
+llamadas. El editor representa ambos lados de la ecuación en LaTeX.
+Los parámetros numéricos siguen admitiendo expresiones sin igualdad.
 
 ### Sistemas por iteración
 

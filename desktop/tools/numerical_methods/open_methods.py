@@ -181,6 +181,13 @@ class OpenMethodsPage(QWidget):
             self.graph_error.show()
             return
         self.plot.set_function(function)
+        hint = (
+            "Haz clic para elegir x₀ y luego x₁. Usa el selector para ajustar cualquiera de los dos."
+            if self.uses_secant else "Haz clic en la gráfica para elegir x₀. Arrastra para mover la vista."
+        )
+        if function.has_equality:
+            hint = "Se grafica la diferencia entre ambos lados. " + hint
+        self.graph_card.set_hint(hint)
         self.point.setCurrentIndex(0)
         self._mark_initial()
         self.graph_card.show()

@@ -174,6 +174,11 @@ class RootBracketPage(QWidget):
             self.graph_error.show()
             return
         self.plot.set_function(self._function)
+        self.graph_card.set_hint(
+            "Se grafica la diferencia entre ambos lados. Sus ceros resuelven la ecuación."
+            if self._function.has_equality else
+            "Usa la rueda para cambiar el zoom y arrastra para mover la vista."
+        )
         self.graph_card.show()
 
     def _calculate(self) -> None:

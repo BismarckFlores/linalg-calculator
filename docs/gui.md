@@ -68,11 +68,11 @@ del teclado matemático borra el campo que estás editando.
 | Eliminación Gaussiana | Gauss o Gauss–Jordan, entrada por coeficientes o ecuaciones, reducción, rangos, soluciones y comprobación. |
 | Jacobi y Gauss–Seidel | Vector inicial, dominancia por fila, despejes, sustituciones, parada por cambio absoluto o residuo y tabla paginada. |
 | Formas Escalonadas | Matriz o ecuaciones, cinco propiedades, posiciones pivote y libres, y recorrido de reducción. |
-| Operaciones Matriciales | Suma, resta, producto, escala y transpuesta con matrices de tamaño editable. |
+| Operaciones Matriciales | Suma, resta, producto, escala, transpuesta y combinación de hasta tres matrices, con procedimiento entrada por entrada. |
 | Matriz Inversa | Invertir A o resolver Ax = b, reducción de [A \| I] y verificación exacta. |
 | Factorización LU | Factorizar o resolver, pivoteo parcial, modo estricto, traza y sustituciones. |
 | Determinante | Cofactores o LU, costo estimado, desarrollo y comparación cuando el orden lo permite. |
-| Operaciones Vectoriales | Suma, resta, escala y combinación lineal. Para combinar, escribe un generador por línea. |
+| Operaciones Vectoriales | Suma, resta, escala, combinaciones, independencia, producto punto, norma, producto cruz y ángulo. |
 | Conversiones | Decimal, bases de 2 a 36 y romanos en ambos sentidos, con tabla y conversión inversa. |
 | Aritmética Romana | Suma, resta y producto, lectura por piezas y suma repetida opcional. |
 | Método de Bisección | Punto medio, criterios configurables, gráfica, tabla y procedimiento. |
@@ -92,6 +92,32 @@ Con **Integral indefinida**, la antiderivada incluye `+ C`. Con
 debe ser real y continua en el intervalo. Por ejemplo, `x^2` de `0` a
 `1` da `1/3`. Si el motor no puede verificar el dominio u obtener
 un resultado simbólico, la página muestra un mensaje.
+
+### Operaciones con matrices y vectores
+
+En **Operaciones Matriciales**, el único grupo de botones ofrece **Combinar**,
+**Multiplicar** y **Transponer**. En Combinar, elige
+de una a tres matrices y escribe sus multiplicadores. La fórmula visible
+se actualiza, por ejemplo, a `R = 2A - B`.
+Para sumar A y B usa multiplicadores 1 y 1. Para restarlas, 1 y −1.
+Con una sola matriz puedes multiplicarla por un escalar.
+Las dimensiones de las matrices activas se sincronizan al combinar.
+El resultado se denomina R y el recorrido muestra el cálculo de cada
+entrada, con fracciones exactas.
+
+En **Operaciones Vectoriales**, un único grupo de botones en dos filas
+reúne las operaciones. La explicación debajo describe la operación
+seleccionada. **Independencia** usa un
+vector por línea. La respuesta
+presenta el sistema homogéneo, la reducción a RREF y el rango.
+Para conjuntos dependientes muestra una relación entera no trivial,
+el despeje de un vector y su comprobación por componentes.
+
+**Producto punto**, **Norma**, **Producto cruz** y
+**Ángulo** usan los campos de vectores
+existentes. La norma se muestra de forma exacta. El ángulo incluye
+radianes y grados. El producto cruz requiere dos vectores de ℝ³
+y el ángulo requiere dos vectores distintos de cero.
 
 ### Jacobi y Gauss–Seidel
 
@@ -150,6 +176,12 @@ parte de `2` y `3` y tarda 6. Ambos dan `x ≈ 2.09455148154`.
 Cambia el máximo a uno para comprobar la otra condición de parada.
 
 ## Editor de funciones
+
+Los métodos de raíces admiten tanto expresiones de f(x) como ecuaciones.
+Puedes ingresar `ln(x) + sen(x) = 1.2` o `x^2 = 2`. La gráfica representa
+la diferencia entre los dos lados y sus ceros resuelven la igualdad.
+El editor conserva la igualdad visible. Usa `exp(-x)` o `e^(-x)` para
+escribir una exponencial.
 
 Pulsa **Teclado matemático** en el menú lateral o **Alt+Mayús+Espacio**
 para abrir el teclado debajo del área de trabajo. Pulsa **Flotar** y

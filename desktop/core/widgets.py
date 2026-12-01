@@ -9,7 +9,7 @@ from PySide6.QtGui import (
 )
 from PySide6.QtSvg import QSvgRenderer
 from PySide6.QtWidgets import (
-    QAbstractItemView, QButtonGroup, QCheckBox, QFrame, QHBoxLayout, QHeaderView, QLabel, QLineEdit,
+    QAbstractItemView, QButtonGroup, QCheckBox, QFrame, QGridLayout, QHBoxLayout, QHeaderView, QLabel, QLineEdit,
     QPushButton, QSizePolicy, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget,
 )
 
@@ -262,17 +262,20 @@ class SegmentedControl(QFrame):
     currentIndexChanged = Signal(int)
     activated = Signal(int)
 
-    def __init__(self, *values: str, selected: int = 0) -> None:
+    def __init__(self, *values: str, selected: int = 0, columns: int | None = None) -> None:
         super().__init__()
         self.setObjectName("pills")
-        row = QHBoxLayout(self)
+        row = QGridLayout(self) if columns else QHBoxLayout(self)
         row.setContentsMargins(3, 3, 3, 3)
         row.setSpacing(2)
         self._group = QButtonGroup(self)
         for index, value in enumerate(values):
             button = QPushButton(value, checkable=True)
             self._group.addButton(button, index)
-            row.addWidget(button)
+            if columns:
+                row.addWidget(button, index // columns, index % columns)
+            else:
+                row.addWidget(button)
         self.setSizePolicy(QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Fixed)
         self.setCurrentIndex(selected)
         self._group.idToggled.connect(self._changed)

@@ -10,11 +10,27 @@ from desktop.core.math_input import MathInput
 from desktop.core.widgets import SegmentedControl, label
 
 from .core.results import matrix_steps, matrix_text
+from .core.vector_results import independence_result, product_result
 
 
 def vectors_page() -> ToolPage:
-    operation = SegmentedControl("u + v", "u − v", "k · u", "Combinación lineal")
+    operation = SegmentedControl(
+        "Suma", "Resta", "Escalar", "Combinación", "Independencia",
+        "Producto punto", "Norma", "Producto cruz", "Ángulo", columns=5,
+    )
     operation.setAccessibleName("Operación vectorial")
+    descriptions = (
+        "Suma u y v componente a componente.",
+        "Resta v de u componente a componente.",
+        "Multiplica cada componente de u por el número k.",
+        "Busca escalares que expresen b como combinación de los vectores ingresados.",
+        "Comprueba si una combinación no trivial de los vectores produce el vector cero.",
+        "Suma los productos de las componentes correspondientes de u y v.",
+        "Calcula la longitud del vector u.",
+        "Calcula un vector perpendicular a u y v en ℝ³.",
+        "Calcula el ángulo entre u y v en radianes y grados.",
+    )
+    description = label(descriptions[0], "muted")
     first = MathInput("1, -2, 3", "u =", "vector", inline=True)
     second = MathInput("4, 0, -1/2", "v =", "vector", inline=True)
     scalar = MathInput("1/2", "k =", "number", inline=True)
@@ -27,11 +43,12 @@ def vectors_page() -> ToolPage:
 
     def show_fields() -> None:
         index = operation.currentIndex()
-        first.setVisible(index != 3)
+        description.setText(descriptions[index])
+        first.setVisible(index not in (3, 4))
         target.setVisible(index == 3)
-        second.setVisible(index < 2)
+        second.setVisible(index in (0, 1, 5, 7, 8))
         scalar.setVisible(index == 2)
-        generators.setVisible(index == 3)
+        generators.setVisible(index in (3, 4))
 
     def read_vector(text: str):
         vector = vectors.parse_vector(text)
@@ -41,7 +58,14 @@ def vectors_page() -> ToolPage:
 
     def calculate() -> Result:
         index = operation.currentIndex()
+        if index == 4:
+            lines = [line for line in generators.toPlainText().splitlines() if line.strip()]
+            if not 1 <= len(lines) <= 10:
+                raise ValueError("Escribe de 1 a 10 vectores, uno por línea.")
+            return independence_result([read_vector(line) for line in lines])
         u = read_vector(target.value() if index == 3 else first.value())
+        if index >= 5:
+            return product_result(index, u, read_vector(second.value()) if index != 6 else None)
         if index == 3:
             lines = [line for line in generators.toPlainText().splitlines() if line.strip()]
             if not 1 <= len(lines) <= 10:
@@ -90,8 +114,9 @@ def vectors_page() -> ToolPage:
 
     help_text = label("Separa las componentes con comas o espacios, y usa punto decimal: 1, -2, 0.5, 1/3.\n"
                       "La dimensión es la cantidad de componentes que escribas.", "muted")
-    page = ToolPage("↗", "Operaciones Vectoriales", "Suma dos vectores de ℝⁿ, componente a componente.",
-                    [scalar, first, second, target, generators, help_text], "Calcular", calculate, above=(operation,),
+    page = ToolPage("↗", "Operaciones Vectoriales", "Opera con vectores y estudia combinaciones e independencia lineal.",
+                    [scalar, first, second, target, generators, help_text], "Calcular", calculate,
+                    above=(label("Operación", "caption"), operation, description),
                     before=("Planteamiento",), after=("Componente a componente", "Comprobación"))
     page.form.setSpacing(8)
     operation.currentIndexChanged.connect(show_fields)

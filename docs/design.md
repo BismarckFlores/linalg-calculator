@@ -107,6 +107,22 @@ solucionador de sistemas.
 
 ## Componentes de la interfaz
 
+Las páginas de operaciones matriciales y vectoriales usan un único
+grupo de botones para elegir la operación. Vectores usa dos filas
+con una única selección y una explicación de la operación elegida.
+Cada operación muestra
+los campos que utiliza. La independencia reutiliza la reducción y
+el visor de pasos. Los productos y normas entregan resultados exactos
+y fórmulas LaTeX con texto de respaldo.
+
+La combinación matricial usa los tres `MatrixInput` en un `FieldRow`
+adaptable. La sincronización de dimensiones se activa en ese modo.
+El producto matricial conserva sus dimensiones independientes.
+El visor de pasos recorre una entrada de R por paso.
+Sumas, restas y multiplicación por escalares se configuran en Combinar
+matrices, con una a tres matrices y una fórmula visible que refleja
+los multiplicadores actuales.
+
 `desktop/core/` comparte los formularios, controles y el puente de MathLive.
 Las páginas de `desktop/tools/` componen esos controles y conectan el motor.
 `UniversalMathKeyboard` mantiene un teclado por ventana, acoplable al área de trabajo, y dirige

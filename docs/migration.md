@@ -6,6 +6,27 @@ Consulta [la guía de la interfaz](gui.md) para ejecutar y usar la versión actu
 
 ## Estado de la migración
 
+- Se simplificaron los selectores de matrices y vectores. Cada página
+  usa un único grupo de botones. Vectores distribuye sus opciones en
+  dos filas como máximo. Matrices reúne sumas, restas y escalares
+  en Combinar, con cantidad de matrices y fórmula dinámica.
+  Se verificaron operaciones anteriores, nuevas combinaciones,
+  invalidación al editar y ancho mínimo. Pasaron las 94 pruebas.
+
+- Ampliación del 30 de noviembre de 2026 en `main`.
+  Se integraron independencia lineal, producto punto, norma, producto
+  cruz y ángulo en Operaciones Vectoriales. Operaciones Matriciales
+  admite combinaciones de hasta tres matrices con dimensiones sincronizadas
+  y procedimiento entrada por entrada. Los cuatro métodos de raíces
+  aceptan ecuaciones con igualdad y grafican el residuo entre ambos lados.
+  Se verificaron los datos exactos de los ejercicios 55–64, entradas
+  inválidas, edición, navegación y tamaño mínimo de Qt.
+  Pasaron `python check.py` y las 94 pruebas.
+  En el Word, el ejercicio 46 muestra `sqrt(2x^3/(x-3))` y el 49
+  muestra `sqrt((x+4)/(x-1))`. Sus fórmulas no incluyen signo igual
+  ni lado derecho. Se debe confirmar la igualdad antes de resolverlos
+  individualmente.
+
 - La entrega del 19 de noviembre de 2026 reúne sistemas iterativos,
   conversión de modos y mejoras del editor en `main`. Se agregaron
   verificaciones de GitHub Actions para push, pull request y ejecución

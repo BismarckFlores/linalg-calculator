@@ -51,7 +51,7 @@ class FieldRow(QWidget):
             row.addWidget(field, 1, Qt.AlignmentFlag.AlignTop)
 
     def minimumSizeHint(self) -> QSize:
-        width = max(field.minimumSizeHint().width() for field in self.fields)
+        width = max((field.minimumSizeHint().width() for field in self.fields if not field.isHidden()), default=0)
         return QSize(width, super().minimumSizeHint().height())
 
     def resizeEvent(self, event) -> None:

@@ -12,7 +12,7 @@ try:
     from PySide6.QtCore import QPoint, Qt
     from PySide6.QtQuick import QQuickWindow
     from PySide6.QtTest import QTest
-    from PySide6.QtWidgets import QApplication, QLineEdit, QPushButton
+    from PySide6.QtWidgets import QApplication, QLineEdit, QPlainTextEdit, QPushButton
 except ImportError as problem:
     raise unittest.SkipTest("Instala las dependencias de la interfaz Qt.") from problem
 
@@ -62,10 +62,21 @@ class QtToolTests(unittest.TestCase):
         self.assertEqual(len(TOOLS), 14)
         page = self.open_page("operations")
         select = page.findChild(SegmentedControl)
-        for index, expected in enumerate(("[ 6; 8 ]", "[ -4; -4 ]", "[ 19; 22 ]", "[ 1/2; 1 ]", "[ 1; 3 ]")):
-            select.setCurrentIndex(index)
-            self.assertFalse(page.result.isVisible())
-            self.calculate(page, expected)
+        fields = {field.name: field for field in page.findChildren(MathInput)}
+        count = next(control for control in page.findChildren(Stepper)
+                     if control.accessibleName() == "Cantidad de matrices")
+        self.calculate(page, "[ 6; 8 ]")
+        fields["Multiplicador de B"].set_value("-1")
+        self.assertFalse(page.result.isVisible())
+        self.calculate(page, "[ -4; -4 ]")
+        select.setCurrentIndex(1)
+        self.calculate(page, "[ 19; 22 ]")
+        select.setCurrentIndex(0)
+        count.setValue(1)
+        fields["Multiplicador de A"].set_value("1/2")
+        self.calculate(page, "[ 1/2; 1 ]")
+        select.setCurrentIndex(2)
+        self.calculate(page, "[ 1; 3 ]")
         matrix = page.findChild(MatrixInput)
         matrix.cols.setValue(3)
         self.calculate(page, "Dimensión: 3 × 2")
@@ -439,3 +450,63 @@ class QtToolTests(unittest.TestCase):
             operation.setCurrentIndex(index)
             self.calculate(page, expected)
         self.assertIn("Suma repetida", page.walk.output.value())
+
+    def test_extended_vectors_and_matrix_combinations(self):
+        page = self.open_page("vectors")
+        operation = page.findChild(SegmentedControl)
+        self.assertEqual(len(page.findChildren(SegmentedControl)), 1)
+        fields = {field.name: field for field in page.findChildren(MathInput) if field.kind != "output"}
+        generators = page.findChild(QPlainTextEdit)
+        operation.setCurrentIndex(4)
+        generators.setPlainText("1,2,0\n0,1,3\n2,5,3")
+        self.calculate(page, "Linealmente dependientes")
+        self.assertTrue(page.walk.isVisible())
+        self.assertIn("La combinación reproduce el vector", page._sections[-1][1].value())
+        fields["u ="].set_value("1,1,0")
+        fields["v ="].set_value("0,0,1")
+        for index, expected in ((5, "u · v = 0"), (6, "sqrt(2)"), (7, "u × v"), (8, "90")):
+            operation.setCurrentIndex(index)
+            self.assertFalse(page.result.isVisible())
+            self.calculate(page, expected)
+        fields["u ="].set_value("0,0,0")
+        page._calculate()
+        self.assertTrue(page.error.isVisible())
+        self.window.resize(960, 640)
+        QTest.qWait(80)
+        self.assertEqual(self.window._scroll["vectors"].horizontalScrollBar().maximum(), 0)
+        fields["u ="].set_value("1,-2,3")
+        fields["v ="].set_value("4,0,-1/2")
+        generators.setPlainText("1,0,0\n0,1,0\n0,0,1")
+        operation.setCurrentIndex(0)
+
+        page = self.open_page("operations")
+        operation = page.findChild(SegmentedControl)
+        self.assertEqual(len(page.findChildren(SegmentedControl)), 1)
+        operation.setCurrentIndex(0)
+        count = next(control for control in page.findChildren(Stepper)
+                     if control.accessibleName() == "Cantidad de matrices")
+        count.setValue(3)
+        for field in page.findChildren(MathInput):
+            if field.name.startswith("Multiplicador"):
+                field.set_value("1")
+        a, b, c = page.findChildren(MatrixInput)
+        a.set_value("2;0\n-1;3\n4;2")
+        b.set_value("-3;5\n2;1\n0;-4")
+        c.set_value("1;2\n0;-2\n3;1")
+        self.calculate(page, "[ 0; 7 ]")
+        self.assertEqual(len(page.walk.steps), 6)
+        self.assertIn("La comprobación", page._sections[0][1].value())
+        self.assertEqual(a.matrix().size(), b.matrix().size())
+        b.cols.stepUp()
+        self.assertFalse(page.result.isVisible())
+        self.assertEqual(a.matrix().size(), (3, 3))
+        self.assertEqual(c.matrix().size(), (3, 3))
+        QTest.qWait(80)
+        self.assertEqual(self.window._scroll["operations"].horizontalScrollBar().maximum(), 0)
+        weights = {field.name: field for field in page.findChildren(MathInput)}
+        weights["Multiplicador de A"].set_value("2")
+        weights["Multiplicador de B"].set_value("-1")
+        count.setValue(2)
+        self.calculate(page, "R = 2A - B")
+        QTest.qWait(80)
+        self.assertEqual(self.window._scroll["operations"].horizontalScrollBar().maximum(), 0)

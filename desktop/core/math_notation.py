@@ -352,4 +352,6 @@ def formula_latex(text: str, *, constant: bool = False) -> str:
                 content = render(node.left, precedence) + sign + render(node.right, precedence + 1)
         return rf"\left({content}\right)" if precedence < minimum else content
 
+    if function.has_equality:
+        return render(function._tree.left) + "=" + render(function._tree.right)
     return render(function._tree)

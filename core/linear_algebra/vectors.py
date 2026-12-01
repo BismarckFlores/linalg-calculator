@@ -27,10 +27,13 @@ Como el resto de core, esto no le dice nada a nadie.
 """
 
 import re
+from functools import reduce
+from math import gcd, lcm
 from collections.abc import Sequence
 from dataclasses import dataclass
+import sympy as sp
 
-from .handlers.elimination import to_rref
+from .handlers.elimination import Elimination, to_rref
 from .handlers.matrix import Matrix
 from .handlers.parametric import General, general_solution
 from ..scalar import Scalar, to_scalar
@@ -162,6 +165,89 @@ def combine(vectors: Sequence[Vector], target: Vector) -> Combination:
     if solution.kind is SystemKind.INFINITE:
         general = general_solution(to_rref(augmented), len(vectors))
     return Combination(tuple(vectors), target, solution, general)
+
+
+@dataclass(frozen=True)
+class Independence:
+    vectors: tuple[Vector, ...]
+    augmented: Matrix
+    reduction: Elimination
+    weights: Vector | None
+
+    @property
+    def rank(self) -> int:
+        return len(self.reduction.pivots)
+
+    @property
+    def independent(self) -> bool:
+        return self.rank == len(self.vectors)
+
+    @property
+    def exceeds_dimension(self) -> bool:
+        return len(self.vectors) > len(self.vectors[0])
+
+
+def independence(vectors: Sequence[Vector]) -> Independence:
+    """Estudia el rango y obtiene una relación entera no trivial cuando existe."""
+    if not vectors or not vectors[0]:
+        raise EmptyVector("Escribe al menos un vector con componentes.")
+    zero = (Scalar(0),) * len(vectors[0])
+    augmented = combination_matrix(vectors, zero)
+    reduction = to_rref(augmented)
+    weights = None
+    if len(reduction.pivots) < len(vectors):
+        general = general_solution(reduction, len(vectors))
+        free = general.free[0]
+        values = [Scalar(0)] * len(vectors)
+        values[free - 1] = Scalar(1)
+        for basic in general.basic:
+            values[basic.column - 1] = sum(factor for factor, column in basic.terms if column == free)
+        multiple = lcm(*(value.denominator for value in values))
+        integers = [int(value * multiple) for value in values]
+        divisor = reduce(gcd, integers)
+        first = next(value for value in integers if value)
+        sign = 1 if first > 0 else -1
+        weights = tuple(Scalar(sign * value // divisor) for value in integers)
+    return Independence(tuple(vectors), augmented, reduction, weights)
+
+
+def dot(u: Vector, v: Vector) -> Scalar:
+    """Producto escalar exacto."""
+    _same_dimension(u, v)
+    if not u:
+        raise EmptyVector("Los vectores deben tener al menos una componente.")
+    return sum((a * b for a, b in zip(u, v)), Scalar(0))
+
+
+def norm(u: Vector) -> sp.Expr:
+    square = dot(u, u)
+    return sp.sqrt(sp.Rational(square.numerator, square.denominator))
+
+
+def cross(u: Vector, v: Vector) -> Vector:
+    _same_dimension(u, v)
+    if len(u) != 3:
+        raise ValueError("El producto cruz requiere dos vectores de ℝ³.")
+    return (u[1] * v[2] - u[2] * v[1],
+            u[2] * v[0] - u[0] * v[2],
+            u[0] * v[1] - u[1] * v[0])
+
+
+@dataclass(frozen=True)
+class Angle:
+    cosine: sp.Expr
+    radians: sp.Expr
+    degrees: sp.Expr
+
+
+def angle(u: Vector, v: Vector) -> Angle:
+    product = dot(u, v)
+    length = norm(u) * norm(v)
+    if length == 0:
+        raise ValueError("El ángulo requiere dos vectores distintos del vector cero.")
+    cosine = sp.simplify(sp.Rational(product.numerator, product.denominator) / length)
+    radians = sp.acos(cosine)
+    return Angle(cosine, radians, sp.simplify(radians * 180 / sp.pi))
 
 def _component(text: str) -> Scalar:
     bare = text[1:-1] if text.startswith("(") and text.endswith(")") else text

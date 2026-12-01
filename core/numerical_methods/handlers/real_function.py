@@ -108,11 +108,29 @@ class RealFunction:
         self.text = text.strip()
         if not self.text or len(self.text) > 1024:
             raise RootInputError("Escribe f(x) con entre 1 y 1024 caracteres.")
-        normalized = self.text.replace("^", "**").replace("−", "-").replace("×", "*")
-        normalized = _SUPERSCRIPT.sub(lambda match: "**" + match[0].translate(_SUPERSCRIPT_DIGITS), normalized)
-        normalized = re.sub(r"\b(arc)?sen\b", lambda match: (match[1] or "") + "sin", normalized)
-        normalized = _expand_trig_powers(normalized)
-        normalized = explicit_products(normalized, _ROOT_FUNCTIONS)
+        self.has_equality = "=" in self.text
+        def normalize(expression: str) -> str:
+            normalized = expression.replace("^", "**").replace("−", "-").replace("×", "*")
+            normalized = _SUPERSCRIPT.sub(lambda match: "**" + match[0].translate(_SUPERSCRIPT_DIGITS), normalized)
+            normalized = re.sub(r"\b(arc)?sen\b", lambda match: (match[1] or "") + "sin", normalized)
+            normalized = _expand_trig_powers(normalized)
+            return explicit_products(normalized, _ROOT_FUNCTIONS)
+
+        if self.has_equality:
+            if self.text.count("=") != 1:
+                raise RootInputError("Escribe una ecuación con un solo signo igual.")
+            left, right = self.text.split("=")
+            if not left.strip() or not right.strip():
+                raise RootInputError("Escribe una expresión a cada lado del signo igual.")
+            left, right = normalize(left), normalize(right)
+            try:
+                ast.parse(left.strip(), mode="eval")
+                ast.parse(right.strip(), mode="eval")
+            except (SyntaxError, RecursionError) as problem:
+                raise RootInputError("Cada lado de la igualdad debe ser una expresión completa.") from problem
+            normalized = f"({left})-({right})"
+        else:
+            normalized = normalize(self.text)
         self._source = normalized
         try:
             self._tree = ast.parse(normalized, mode="eval").body
@@ -212,6 +230,8 @@ def read_constant_expression(text: str) -> RealFunction:
     if not re.search(r"\blog\s*\(", text):
         text = text.replace(",", ".")
     expression = RealFunction(text)
+    if expression.has_equality:
+        raise RootInputError("Escribe una expresión numérica para este parámetro.")
     if any(isinstance(node, ast.Name) and node.id == "x" for node in ast.walk(expression._tree)):
         raise RootInputError("Escribe un número sin la variable x.")
     return expression
